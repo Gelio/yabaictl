@@ -265,11 +265,11 @@ impl YabaiCommand for CreateSpace {
     fn parse_output(&self, _output: &str) -> Self::Output {}
 }
 
-pub struct DestoySpace {
+pub struct DestroySpace {
     pub index: SpaceIndex,
 }
 
-impl YabaiCommand for DestoySpace {
+impl YabaiCommand for DestroySpace {
     type Output = ();
 
     fn to_args(&self) -> Vec<String> {

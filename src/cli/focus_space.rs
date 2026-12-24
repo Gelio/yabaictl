@@ -22,7 +22,7 @@ pub fn focus_next_or_previous_space(next_or_previous: NextOrPrevious) -> anyhow:
     let spaces_in_display = execute_yabai_cmd(&QuerySpaces {
         only_current_display: true,
     })
-    .context("Could not get spaes in the current display")?
+    .context("Could not get spaces in the current display")?
     .context("Could not parse spaces")?;
 
     let active_space_index = spaces_in_display
@@ -60,7 +60,7 @@ pub fn focus_space_by_label(
     let spaces = execute_yabai_cmd(&QuerySpaces {
         only_current_display: false,
     })
-    .context("Could not queyr spaces")?
+    .context("Could not query spaces")?
     .context("Could not parse spaces")?;
 
     let (space_to_focus, space_label_to_focus) = {

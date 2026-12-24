@@ -57,7 +57,9 @@ pub fn move_window_to_space(
                     label.clone(),
                 ))
                 .with_context(|| {
-                    format!("Cannot set label \"{label:?}\" for space with index {focused_space_index:?}")
+                    format!(
+                        "Cannot set label {label:?} for space with index {focused_space_index:?}"
+                    )
                 })
             } else {
                 log::info!("No target space with index {stable_space_index:?} found, creating a new space with the target index and moving the window there");

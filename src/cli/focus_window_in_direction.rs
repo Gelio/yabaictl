@@ -1,5 +1,5 @@
 use anyhow::{anyhow, Context};
-use log::{info, warn};
+use log::{error, info, warn};
 
 use crate::{
     position::{get_element_to_focus, Direction},
@@ -32,8 +32,12 @@ pub fn focus_window_in_direction(direction: Direction) -> anyhow::Result<()> {
     if let Some(window_to_focus) = get_element_to_focus(focused_frame, &other_windows, direction) {
         info!("Focusing window with ID {}", window_to_focus.id.0);
 
-        let _ = execute_yabai_cmd(&FocusWindowById::new(window_to_focus.id))
-            .with_context(|| format!("Could not focus window with ID {}", window_to_focus.id.0));
+        if let Err(error) = execute_yabai_cmd(&FocusWindowById::new(window_to_focus.id)) {
+            error!(
+                "Could not focus window with ID {}: {error}",
+                window_to_focus.id
+            );
+        }
     } else {
         warn!("No window in direction {:?}", direction);
 
@@ -62,13 +66,14 @@ pub fn focus_window_in_direction(direction: Direction) -> anyhow::Result<()> {
             Some(space_to_focus) => {
                 info!("Focusing space with index {:?}", space_to_focus.space.index);
 
-                let _ = execute_yabai_cmd(&FocusSpaceByIndex::new(space_to_focus.space.index))
-                    .with_context(|| {
-                        format!(
-                            "Could not focus space with index {:?}",
-                            space_to_focus.space.index
-                        )
-                    });
+                if let Err(error) =
+                    execute_yabai_cmd(&FocusSpaceByIndex::new(space_to_focus.space.index))
+                {
+                    error!(
+                        "Could not focus space with index {:?}: {error}",
+                        space_to_focus.space.index
+                    );
+                }
             }
 
             None => {
