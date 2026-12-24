@@ -204,7 +204,99 @@ impl AsRef<Frame> for Window {
 
 #[cfg(test)]
 mod tests {
-    use super::Frame;
+    use super::*;
+
+    #[test]
+    fn parses_space() {
+        // Properties as printed by `yabai -m query --spaces`
+        let space: Space = serde_json::from_str(
+            r#"{
+                "id":7,
+                "uuid":"5F2E1C0A-0000-0000-0000-000000000000",
+                "index":2,
+                "label":"2: web",
+                "type":"stack",
+                "display":1,
+                "windows":[120, 98],
+                "first-window":120,
+                "last-window":98,
+                "has-focus":true,
+                "is-visible":true,
+                "is-native-fullscreen":false
+            }"#,
+        )
+        .unwrap();
+
+        assert_eq!(SpaceIndex(2), space.index);
+        assert_eq!(Some("2: web"), space.label.as_deref());
+        assert_eq!(SpaceType::Stack, space.r#type);
+        assert_eq!(DisplayIndex(1), space.display_index);
+        assert_eq!(2, space.windows.len());
+        assert_eq!(Some(120), space.first_window.map(|id| id.0));
+        assert!(space.has_focus && space.is_visible);
+    }
+
+    #[test]
+    fn parses_empty_label_and_window_id_0_as_missing() {
+        let space: Space = serde_json::from_str(
+            r#"{"id":7,"uuid":"","index":2,"label":"","type":"float","display":1,"windows":[],
+                "first-window":0,"last-window":0,"has-focus":false,"is-visible":false,
+                "is-native-fullscreen":false}"#,
+        )
+        .unwrap();
+
+        assert_eq!(None, space.label);
+        assert_eq!(SpaceType::Float, space.r#type);
+        assert!(space.first_window.is_none() && space.last_window.is_none());
+    }
+
+    #[test]
+    fn parses_window_ignoring_irrelevant_properties() {
+        let window: Window = serde_json::from_str(
+            r#"{
+                "id":120,"pid":501,"app":"kitty","title":"~ \"quoted\"",
+                "frame":{"x":-1910.0000,"y":10.5000,"w":950.0000,"h":1060.0000},
+                "role":"AXWindow","subrole":"AXStandardWindow","display":2,"space":4,
+                "level":0,"opacity":0.9300,"split-type":"vertical","stack-index":0,
+                "can-move":true,"has-focus":true,"has-shadow":true,"is-visible":true,
+                "is-minimized":false,"is-hidden":false,"is-floating":false,"is-sticky":false
+            }"#,
+        )
+        .unwrap();
+
+        assert_eq!(120, window.id.0);
+        assert_eq!("~ \"quoted\"", window.title);
+        assert_eq!(SpaceIndex(4), window.space_index);
+        assert_eq!((-1910.0, 10.5), (window.frame.x, window.frame.y));
+        assert_eq!((950.0, 1060.0), (window.frame.width, window.frame.height));
+    }
+
+    #[test]
+    fn frames_that_only_touch_do_not_overlap() {
+        let frame = |x, y| Frame {
+            x,
+            y,
+            width: 10.0,
+            height: 10.0,
+        };
+
+        for (offset, overlaps) in [
+            (-10.0, false),
+            (-9.0, true),
+            (0.0, true),
+            (9.0, true),
+            (10.0, false),
+        ] {
+            assert_eq!(
+                overlaps,
+                frame(0.0, offset).overlaps_vertically(&frame(0.0, 0.0))
+            );
+            assert_eq!(
+                overlaps,
+                frame(offset, 0.0).overlaps_horizontally(&frame(0.0, 0.0))
+            );
+        }
+    }
 
     #[test]
     fn frame_west_east() {

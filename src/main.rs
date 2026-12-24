@@ -168,8 +168,62 @@ fn main() -> anyhow::Result<()> {
 }
 
 #[cfg(test)]
-#[test]
-fn verify_cli() {
+mod tests {
     use clap::CommandFactory;
-    Cli::command().debug_assert()
+
+    use super::*;
+
+    #[test]
+    fn verify_cli() {
+        Cli::command().debug_assert()
+    }
+
+    fn parses(command: &str) -> bool {
+        Cli::try_parse_from(command.split(' ')).is_ok()
+    }
+
+    /// These come from <https://github.com/Gelio/dotfiles> (`macos/yabai`).
+    /// Changing any of them breaks existing key bindings and scripts.
+    #[test]
+    fn accepts_commands_used_in_key_bindings() {
+        let mut commands = vec![
+            "yabaictl label-spaces".to_owned(),
+            "yabaictl set-label".to_owned(),
+            "yabaictl set-label --stable-index 3".to_owned(),
+            "yabaictl set-label --description chat".to_owned(),
+            "yabaictl set-label --stable-index 3 --description chat".to_owned(),
+            "yabaictl focus-space next --destroy-empty-background-spaces".to_owned(),
+            "yabaictl focus-space previous --destroy-empty-background-spaces".to_owned(),
+        ];
+        for direction in ["west", "south", "north", "east"] {
+            commands.extend([
+                format!("yabaictl focus-window {direction}"),
+                format!("yabaictl move-window in-direction {direction}"),
+                format!("yabaictl move-space {direction} --create-extra-space-if-last-on-display"),
+            ]);
+        }
+        for index in 1..=10 {
+            commands.extend([
+                format!("yabaictl focus-space --stable-index {index} --create-if-not-found --destroy-empty-background-spaces"),
+                format!("yabaictl move-window to-space {index} --create-if-not-found"),
+            ]);
+        }
+
+        for command in commands {
+            assert!(parses(&command), "{command}");
+        }
+    }
+
+    #[test]
+    fn rejects_invalid_commands() {
+        for command in [
+            "yabaictl focus-space",
+            "yabaictl focus-space next --stable-index 1",
+            "yabaictl focus-space --stable-index 0",
+            "yabaictl move-window to-space 11",
+            "yabaictl focus-window up",
+        ] {
+            assert!(!parses(command), "{command}");
+        }
+    }
 }
