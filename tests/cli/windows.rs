@@ -138,6 +138,33 @@ fn move_window_in_direction_between_bsp_spaces() {
 }
 
 #[test]
+fn move_window_in_direction_succeeds_without_a_window_in_the_opposite_direction() {
+    let [first_space, second_space] = two_spaces();
+
+    let outcome = Scenario::new("move-window in-direction east")
+        .query(
+            QUERY_WINDOWS,
+            &[
+                window(1, 1, 1, RIGHT).focused(),
+                window(2, 2, 2, SECOND_DISPLAY),
+            ],
+        )
+        .query_space(1, &first_space)
+        .query_space(2, &second_space)
+        .yabai("-m window --warp 2")
+        .yabai("-m window --focus 1")
+        .yabai_fails(
+            "-m window --warp west",
+            "could not locate a westward managed window.",
+        )
+        .succeeds();
+
+    assert!(outcome
+        .stderr
+        .contains("could not locate a westward managed window."));
+}
+
+#[test]
 fn move_window_in_direction_between_spaces_that_are_not_both_bsp() {
     for (source_type, target_type) in [("bsp", "stack"), ("stack", "bsp"), ("float", "bsp")] {
         let [first_space, second_space] = two_spaces();

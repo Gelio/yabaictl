@@ -67,12 +67,16 @@ pub fn move_window_in_direction(direction: Direction) -> anyhow::Result<()> {
                         let opposite_direction = direction.into_opposite();
                         log::info!("Now warping that window in the opposite direction ({opposite_direction:?}), so it is closer to the original space.");
 
-                        execute_yabai_cmd(&yabai::command::WarpWindow::new(
+                        // The window is already in the target space, so this only adjusts its
+                        // position. Yabai fails when there is no window in that direction, e.g.
+                        // because the target space is split horizontally.
+                        if let Err(error) = execute_yabai_cmd(&yabai::command::WarpWindow::new(
                             yabai::command::WarpWindowArg::Direction(opposite_direction),
-                        ))
-                        .with_context(|| {
-                            format!("Cannot warp window in the opposite direction {opposite_direction:?}",)
-                        })
+                        )) {
+                            log::warn!("Cannot warp window in the opposite direction {opposite_direction:?}: {error}");
+                        }
+
+                        Ok(())
                     }
                     (_, _) => {
                         log::info!(
