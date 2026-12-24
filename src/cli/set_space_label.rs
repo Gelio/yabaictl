@@ -3,7 +3,11 @@ use clap::Args;
 
 use crate::{
     label::{space::StableSpaceIndex, Labelable},
-    yabai::{self, cli::execute_yabai_cmd, command::QuerySpaces, transport::Space},
+    yabai::{
+        self,
+        cli::{execute_yabai_cmd, query_all_spaces},
+        transport::Space,
+    },
 };
 
 #[derive(Args)]
@@ -17,11 +21,7 @@ pub struct SetSpaceLabelArgs {
 }
 
 pub fn set_space_label(args: SetSpaceLabelArgs) -> anyhow::Result<()> {
-    let spaces = execute_yabai_cmd(&QuerySpaces {
-        only_current_display: false,
-    })
-    .context("Cannot query yabai spaces")?
-    .context("Cannot parse spaces")?;
+    let spaces = query_all_spaces()?;
 
     let (active_spaces, inactive_spaces): (Vec<_>, Vec<_>) =
         spaces.iter().partition(|space| space.has_focus);

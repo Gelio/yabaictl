@@ -5,18 +5,18 @@ use crate::{
         space::{create_space_with_label, StableSpaceIndex},
         Labelable,
     },
-    yabai::{self, cli::execute_yabai_cmd, command::QuerySpaces, transport::Space},
+    yabai::{
+        self,
+        cli::{execute_yabai_cmd, query_all_spaces},
+        transport::Space,
+    },
 };
 
 pub fn move_window_to_space(
     stable_space_index: StableSpaceIndex,
     create_space_if_not_found: bool,
 ) -> anyhow::Result<()> {
-    let spaces = execute_yabai_cmd(&QuerySpaces {
-        only_current_display: false,
-    })
-    .context("Cannot query yabai spaces")?
-    .context("Cannot parse spaces")?;
+    let spaces = query_all_spaces()?;
 
     let focused_space = spaces
         .iter()

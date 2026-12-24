@@ -4,7 +4,7 @@ use crate::{
     position::{get_element_to_focus, Direction},
     yabai::{
         self,
-        cli::execute_yabai_cmd,
+        cli::{execute_yabai_cmd, query_all_spaces, query_displays, query_windows},
         transport::{Space, SpaceIndex, SpaceType, Window},
     },
 };
@@ -131,9 +131,7 @@ struct IntrospectedWindows {
 }
 
 fn introspect_windows() -> anyhow::Result<IntrospectedWindows> {
-    let all_windows = execute_yabai_cmd(&yabai::command::QueryWindows)
-        .context("Cannot query windows")?
-        .context("Cannot parse windows")?;
+    let all_windows = query_windows()?;
 
     let (active_window, other_windows) = {
         let (active_windows, other_windows): (Vec<_>, Vec<_>) =
@@ -163,15 +161,9 @@ fn introspect_windows() -> anyhow::Result<IntrospectedWindows> {
 }
 
 fn find_space_in_direction(direction: Direction) -> anyhow::Result<Space> {
-    let spaces = execute_yabai_cmd(&yabai::command::QuerySpaces {
-        only_current_display: false,
-    })
-    .context("Could not query spaces")?
-    .context("Could not parse spaces")?;
+    let spaces = query_all_spaces()?;
 
-    let displays = execute_yabai_cmd(&yabai::command::QueryDisplays)
-        .context("Could not query displays")?
-        .context("Could not parse displays")?;
+    let displays = query_displays()?;
 
     let active_space = spaces
         .iter()
