@@ -94,7 +94,7 @@ impl<'w> AsRef<Frame> for ActiveUIElement<'w> {
     }
 }
 
-fn find_active_ui_element(windows: &[Window]) -> anyhow::Result<ActiveUIElement> {
+fn find_active_ui_element(windows: &[Window]) -> anyhow::Result<ActiveUIElement<'_>> {
     let active_window = windows.iter().find(|window| window.has_focus);
 
     if let Some(window) = active_window {
