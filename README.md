@@ -22,8 +22,7 @@ opinionated way, including advanced support for multiple displays.
 
 After each successful command, `yabaictl` refreshes the
 [simple-bar](https://github.com/Jean-Tinland/simple-bar) widget in Übersicht using
-`osascript`. If that fails, `yabaictl` prints an error and exits with a non-zero
-status, but the command itself has already been carried out.
+`osascript`. simple-bar is optional: if this fails, `yabaictl` only logs a warning.
 
 ## Install
 

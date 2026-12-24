@@ -302,11 +302,15 @@ fn refreshes_simple_bar() {
 }
 
 #[test]
-fn failing_to_refresh_simple_bar_fails_the_command() {
-    Scenario::new("reorder-by-stable-indexes")
+fn failing_to_refresh_simple_bar_is_only_a_warning() {
+    let outcome = Scenario::new("reorder-by-stable-indexes")
         .query(QUERY_SPACES, &three_spaces(0))
         .osascript_fails("execution error: Can’t get application")
-        .fails_with("execution error: Can’t get application");
+        .succeeds();
+
+    assert!(outcome
+        .stderr
+        .contains("execution error: Can’t get application"));
 }
 
 #[test]

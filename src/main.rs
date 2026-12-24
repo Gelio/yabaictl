@@ -1,4 +1,3 @@
-use anyhow::Context;
 use clap::{Args, Parser, Subcommand};
 use yabaictl::{
     cli::{
@@ -165,8 +164,14 @@ fn main() -> anyhow::Result<()> {
                 move_window_in_direction(direction)
             }
         },
+    }?;
+
+    // The command itself is done, and simple-bar is optional
+    if let Err(error) = simple_bar::update() {
+        log::warn!("Cannot update simple-bar: {error}");
     }
-    .and_then(|_| simple_bar::update().context("Cannot update simple-bar"))
+
+    Ok(())
 }
 
 #[cfg(test)]
