@@ -3,7 +3,7 @@ use itertools::Itertools;
 
 use crate::yabai::{
     cli::execute_yabai_cmd,
-    command::{DestoySpace, QuerySpaces},
+    command::{DestroySpace, QuerySpaces},
     transport::Space,
 };
 
@@ -14,7 +14,10 @@ pub fn destroy_empty_background_spaces() -> anyhow::Result<()> {
     .context("Cannot query yabai spaces")?
     .context("Cannot parse spaces")?;
 
-    let spaces_to_remove = spaces.into_iter().filter(space_destoyable).collect_vec();
+    let spaces_to_remove = spaces
+        .into_iter()
+        .filter(is_space_destroyable)
+        .collect_vec();
 
     log::info!("Will destroy {} spaces", spaces_to_remove.len());
 
@@ -27,7 +30,7 @@ pub fn destroy_empty_background_spaces() -> anyhow::Result<()> {
                 .reverse()
         })
         .map(|space| {
-            execute_yabai_cmd(&DestoySpace { index: space.index })
+            execute_yabai_cmd(&DestroySpace { index: space.index })
                 .with_context(|| format!("Cannot destroy space with index {:?}", space.index))
         })
         .partition_result();
@@ -40,6 +43,6 @@ pub fn destroy_empty_background_spaces() -> anyhow::Result<()> {
     Ok(())
 }
 
-fn space_destoyable(space: &Space) -> bool {
+fn is_space_destroyable(space: &Space) -> bool {
     space.windows.is_empty() && !space.is_visible
 }

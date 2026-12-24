@@ -32,19 +32,20 @@ pub fn execute_yabai_cmd<C: YabaiCommand>(
     let args = yabai_cmd.to_args();
     debug!("Invoking yabai with args: {args:?}");
     let output = Command::new("yabai").args(args).output()?;
-    let stdout = String::from_utf8(output.stdout)?;
-    trace!("yabai command stdout: {stdout}");
 
     if !output.status.success() {
         return Err(match output.status.code() {
             Some(code) => YabaiCommandExecError::ExitCode {
                 code,
-                stdout,
-                stderr: String::from_utf8(output.stderr).expect("Cannot parse stderr as utf8"),
+                stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
+                stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
             },
             None => YabaiCommandExecError::ProcessTerminatedBySignal,
         });
     }
+
+    let stdout = String::from_utf8(output.stdout)?;
+    trace!("yabai command stdout: {stdout}");
 
     Ok(yabai_cmd.parse_output(&stdout))
 }

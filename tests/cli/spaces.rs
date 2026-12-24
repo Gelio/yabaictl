@@ -176,11 +176,14 @@ fn move_last_space_from_a_display() {
             .query(QUERY_DISPLAYS, &displays)
     };
 
-    scenario("move-space west --create-extra-space-if-last-on-display")
+    let outcome = scenario("move-space west --create-extra-space-if-last-on-display")
         .yabai("-m space --create")
         .yabai("-m space 2 --display 1")
         .reorder_noop(&spaces)
         .succeeds();
+    assert!(outcome
+        .stderr
+        .contains("the only one in the display DisplayIndex(2)"));
 
     scenario("move-space west")
         .yabai_fails("-m space 2 --display 1", "acting space is the last one")
@@ -303,7 +306,7 @@ fn failing_to_refresh_simple_bar_fails_the_command() {
     Scenario::new("reorder-by-stable-indexes")
         .query(QUERY_SPACES, &three_spaces(0))
         .osascript_fails("execution error: Can’t get application")
-        .fails_with("Cannot update simple-bar");
+        .fails_with("execution error: Can’t get application");
 }
 
 #[test]
@@ -313,4 +316,11 @@ fn yabai_errors_are_reported() {
         .fails_with("failed to connect to socket");
 
     assert_eq!(None, outcome.osascript_calls);
+}
+
+#[test]
+fn yabai_errors_that_are_not_utf8_are_reported() {
+    Scenario::new("focus-space next")
+        .yabai_fails(QUERY_CURRENT_DISPLAY_SPACES, b"bad window \xff")
+        .fails_with("bad window \u{fffd}");
 }

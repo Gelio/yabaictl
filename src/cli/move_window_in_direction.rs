@@ -71,14 +71,14 @@ pub fn move_window_in_direction(direction: Direction) -> anyhow::Result<()> {
                             yabai::command::WarpWindowArg::Direction(opposite_direction),
                         ))
                         .with_context(|| {
-                            format!("Cannot warp window to in opposite direction {opposite_direction:?}",)
+                            format!("Cannot warp window in the opposite direction {opposite_direction:?}",)
                         })
                     }
                     (_, _) => {
                         log::info!(
-                            "Active or target space type is {stack:?}. Sending the current window to space {:?}",
+                            "Active or target space type is not {bsp:?}. Sending the current window to space {:?}",
                             target_window.space_index,
-                            stack = SpaceType::Stack,
+                            bsp = SpaceType::BSP,
                         );
 
                         let target_space = target_window.space_index.to_string();

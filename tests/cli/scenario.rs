@@ -103,8 +103,8 @@ impl Scenario {
     }
 
     /// Expects a command that fails with `stderr`.
-    pub fn yabai_fails(self, args: &str, stderr: &str) -> Self {
-        self.step(split(args), String::new(), stderr.as_bytes(), 1)
+    pub fn yabai_fails(self, args: &str, stderr: impl AsRef<[u8]>) -> Self {
+        self.step(split(args), String::new(), stderr.as_ref(), 1)
     }
 
     /// Expects the query that starts a reorder. `spaces` are already in order.

@@ -42,11 +42,11 @@ pub fn move_space_in_direction(
 
     if active_display.spaces.len() == 1 {
         if create_extra_space_if_last_on_display {
-            log::info!("The active space is the only one in the display {:?}. Creating a new one to allow moving the active space", target_display.index);
+            log::info!("The active space is the only one in the display {:?}. Creating a new one to allow moving the active space", active_display.index);
 
             execute_yabai_cmd(&yabai::command::CreateSpace).context("Cannot create a new space")?;
         } else {
-            log::warn!("The active space is the only one in the display {:?}. Yabai will most likely fail to send it to another display", target_display.index);
+            log::warn!("The active space is the only one in the display {:?}. Yabai will most likely fail to send it to another display", active_display.index);
         }
     }
 

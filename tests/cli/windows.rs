@@ -87,6 +87,26 @@ fn focus_window_with_nothing_in_that_direction_is_not_an_error() {
 }
 
 #[test]
+fn focus_window_logs_yabai_errors() {
+    let outcome = Scenario::new("focus-window east")
+        .query(
+            QUERY_WINDOWS,
+            &[window(1, 1, 1, LEFT).focused(), window(2, 1, 1, RIGHT)],
+        )
+        .yabai_fails("-m window --focus 2", "cannot focus window")
+        .succeeds();
+    assert!(outcome.stderr.contains("cannot focus window"));
+
+    let outcome = Scenario::new("focus-window east")
+        .query(QUERY_WINDOWS, &[window(1, 1, 1, RIGHT).focused()])
+        .query(QUERY_SPACES, &two_spaces())
+        .query(QUERY_DISPLAYS, &two_displays())
+        .yabai_fails("-m space --focus 2", "cannot focus space")
+        .succeeds();
+    assert!(outcome.stderr.contains("cannot focus space"));
+}
+
+#[test]
 fn move_window_in_direction_within_a_space() {
     Scenario::new("move-window in-direction east")
         .query(
