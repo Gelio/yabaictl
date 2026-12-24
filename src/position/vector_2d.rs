@@ -130,7 +130,7 @@ mod tests {
 
     #[test]
     fn filter_candidates_in_direction() {
-        let frames = vec![
+        let frames = [
             Frame {
                 x: 100.0,
                 y: 0.0,
@@ -174,10 +174,10 @@ mod tests {
     fn find_closest() {
         let closest_vector = Vector2D { x: 1.0, y: 0.0 };
 
-        let candidates = vec![
+        let candidates = [
             Vector2D { x: 5.0, y: 2.0 },
             Vector2D { x: 17.2, y: 1.0 },
-            closest_vector.clone(),
+            closest_vector,
             Vector2D { x: 0.1, y: 10.0 },
             Vector2D { x: -0.1, y: -1.0 },
         ];
