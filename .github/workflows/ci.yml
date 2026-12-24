@@ -37,14 +37,7 @@ jobs:
       - run: rustup toolchain install stable --profile minimal && rustup default stable
       - run: cargo build --locked
       - run: cargo test --locked
-
-  # `cargo install` ignores Cargo.lock by default, so also check that the crate
-  # installs with the newest compatible dependencies.
-  install:
-    runs-on: macos-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - run: rustup toolchain install stable --profile minimal && rustup default stable
-      - run: cargo install --path .
-      - run: yabaictl --help
+      # `cargo install` ignores Cargo.lock by default, so also check that the crate
+      # installs with the newest compatible dependencies.
+      - if: runner.os == 'macOS'
+        run: cargo install --path . && yabaictl --help
