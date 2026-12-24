@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stand-in for osascript. Appends its arguments to $FAKE_DIR/osascript.
+printf '%s\n' "$@" >>"$FAKE_DIR/osascript"
+
+if [ -e "$FAKE_DIR/osascript.err" ]; then
+  cat "$FAKE_DIR/osascript.err" >&2
+  exit 1
+fi

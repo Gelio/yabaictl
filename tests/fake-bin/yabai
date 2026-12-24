@@ -1,0 +1,16 @@
+#!/bin/sh
+# Stand-in for yabai. Records the arguments of the n-th call in `call.n` (one per
+# line) and replays `step.n.{out,err,code}`, all in $FAKE_DIR.
+# Calls beyond the scripted ones fail.
+n=0
+while [ -e "$FAKE_DIR/call.$n" ]; do n=$((n + 1)); done
+printf '%s\n' "$@" >"$FAKE_DIR/call.$n"
+
+if [ ! -e "$FAKE_DIR/step.$n.code" ]; then
+  echo "unexpected yabai call: $*" >&2
+  exit 99
+fi
+
+cat "$FAKE_DIR/step.$n.out"
+cat "$FAKE_DIR/step.$n.err" >&2
+exit "$(cat "$FAKE_DIR/step.$n.code")"
