@@ -40,13 +40,14 @@ struct FocusSpaceSpecifier {
     #[arg(long)]
     label_prefix: Option<String>,
 
+    /// Stable index of the space (1-10).
     #[arg(long)]
     stable_index: Option<StableSpaceIndex>,
 }
 
 #[derive(Args)]
 struct TargetSpaceUsingStableIndexOptions {
-    /// If the target space does not exist, it will be created before focusing it.
+    /// If the target space does not exist, it will be created.
     /// The space will belong to the currently active display.
     #[arg(long, default_value_t = false)]
     create_if_not_found: bool,
@@ -56,6 +57,7 @@ struct TargetSpaceUsingStableIndexOptions {
 enum MoveWindowSpaceSpecifier {
     /// Move the window to a desired space, specified by a stable index.
     ToSpace {
+        /// Stable index of the space (1-10).
         stable_space_index: StableSpaceIndex,
 
         #[command(flatten)]
@@ -81,7 +83,7 @@ enum Command {
         ///
         /// This helps manage the spaces, since unused spaces won't take up slots on displays.
         ///
-        /// Useful with the `create_if_not_found` option.
+        /// Useful with the `--create-if-not-found` option.
         #[arg(long, default_value_t = false)]
         destroy_empty_background_spaces: bool,
     },
@@ -103,7 +105,7 @@ enum Command {
     LabelSpaces,
     /// Reorders spaces using their stable indexes, parsed from their labels.
     ReorderByStableIndexes,
-    /// Assigns a label to a space.
+    /// Assigns a label to the focused space.
     SetLabel(SetSpaceLabelArgs),
     /// Move the currently active window to another space or in a given direction.
     MoveWindow {

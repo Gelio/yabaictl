@@ -8,8 +8,10 @@ use crate::{
 
 #[derive(Args)]
 pub struct SetSpaceLabelArgs {
+    /// Stable index (1-10) no other space uses. Defaults to the current one of the space.
     #[arg(long = "stable-index")]
     stable_index: Option<StableSpaceIndex>,
+    /// Text to put after the stable index. When missing, the current description is removed.
     #[arg(long = "description")]
     description: Option<String>,
 }
