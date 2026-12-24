@@ -31,10 +31,9 @@ pub fn reorder_spaces_by_stable_indexes() -> anyhow::Result<()> {
             }))
         })
         .partition_result();
-    anyhow::ensure!(
-        space_index_parsing_errors.is_empty(),
-        "Spaces stable index cannot be parsed: {space_index_parsing_errors:?}",
-    );
+    if !space_index_parsing_errors.is_empty() {
+        log::warn!("Not reordering spaces without a stable index in their label: {space_index_parsing_errors:?}");
+    }
 
     let spaces_by_display = labeled_spaces
         .into_iter()
