@@ -4,9 +4,6 @@
 use crate::scenario::*;
 use serde_json::{json, Value};
 
-const SIMPLE_BAR_REFRESH: &str = "-e\n\
-    tell application id \"tracesOf.Uebersicht\" to refresh widget id \"simple-bar-index-jsx\"\n";
-
 /// Three spaces on one display. The one at `focused` (0-based) has focus.
 fn three_spaces(focused: usize) -> [Value; 3] {
     let mut spaces = [space(1, 1, "1:"), space(2, 1, "2: web"), space(3, 1, "10:")];
@@ -95,11 +92,9 @@ fn focus_already_focused_space_still_reorders_and_destroys_spaces() {
 
 #[test]
 fn focus_missing_space_without_creating_it_fails() {
-    let outcome = Scenario::new("focus-space --stable-index 5")
+    Scenario::new("focus-space --stable-index 5")
         .query(QUERY_SPACES, &three_spaces(0))
         .fails_with("No spaces found with label prefix \"5:\"");
-
-    assert_eq!(None, outcome.osascript_calls);
 }
 
 #[test]
@@ -345,29 +340,10 @@ fn focusing_a_space_created_with_a_custom_label_destroys_empty_spaces() {
 }
 
 #[test]
-fn refreshes_simple_bar() {
-    let outcome = Scenario::new("reorder-by-stable-indexes")
-        .query(QUERY_SPACES, &three_spaces(0))
-        .succeeds();
-
-    assert_eq!(Some(SIMPLE_BAR_REFRESH), outcome.osascript_calls.as_deref());
-}
-
-#[test]
-fn failing_to_refresh_simple_bar_fails_the_command() {
-    Scenario::new("reorder-by-stable-indexes")
-        .query(QUERY_SPACES, &three_spaces(0))
-        .osascript_fails("execution error: Can’t get application")
-        .fails_with("execution error: Can’t get application");
-}
-
-#[test]
 fn yabai_errors_are_reported() {
-    let outcome = Scenario::new("focus-space next")
+    Scenario::new("focus-space next")
         .yabai_fails(QUERY_CURRENT_DISPLAY_SPACES, "failed to connect to socket")
         .fails_with("failed to connect to socket");
-
-    assert_eq!(None, outcome.osascript_calls);
 }
 
 #[test]

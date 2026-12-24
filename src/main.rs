@@ -1,4 +1,3 @@
-use anyhow::Context;
 use clap::{Args, Parser, Subcommand};
 use yabaictl::{
     cli::{
@@ -14,7 +13,6 @@ use yabaictl::{
     },
     label::space::StableSpaceIndex,
     position::Direction,
-    simple_bar,
     yabai::transport::Space,
 };
 
@@ -166,7 +164,6 @@ fn main() -> anyhow::Result<()> {
             }
         },
     }
-    .and_then(|_| simple_bar::update().context("Cannot update simple-bar"))
 }
 
 #[cfg(test)]

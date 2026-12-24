@@ -20,11 +20,6 @@ opinionated way, including advanced support for multiple displays.
   wiki](https://github.com/koekeishiya/yabai/wiki/Disabling-System-Integrity-Protection).
 - A recent stable [Rust toolchain](https://rustup.rs) to build it.
 
-After each successful command, `yabaictl` refreshes the
-[simple-bar](https://github.com/Jean-Tinland/simple-bar) widget in Übersicht using
-`osascript`. If that fails, `yabaictl` prints an error and exits with a non-zero
-status, but the command itself has already been carried out.
-
 ## Install
 
 ```sh
@@ -114,9 +109,9 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-The tests do not need yabai or macOS. `tests/cli` runs the real binary with fake
-`yabai` and `osascript` executables from `tests/fake-bin` and checks the exact
-sequence of yabai calls. CI runs the tests on macOS and Linux.
+The tests do not need yabai or macOS. `tests/cli` runs the real binary with a fake
+`yabai` executable from `tests/fake-bin` and checks the exact sequence of yabai
+calls. CI runs the tests on macOS and Linux.
 
 ## License
 
