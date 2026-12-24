@@ -78,6 +78,19 @@ fn focus_space_by_stable_index() {
 }
 
 #[test]
+fn focus_already_focused_space_still_reorders_and_destroys_spaces() {
+    let spaces = three_spaces(1);
+
+    Scenario::new("focus-space --stable-index 2 --destroy-empty-background-spaces")
+        .query(QUERY_SPACES, &spaces)
+        .reorder_noop(&spaces)
+        .query(QUERY_SPACES, &spaces)
+        .yabai("-m space --destroy 3")
+        .yabai("-m space --destroy 1")
+        .succeeds();
+}
+
+#[test]
 fn focus_missing_space_without_creating_it_fails() {
     Scenario::new("focus-space --stable-index 5")
         .query(QUERY_SPACES, &three_spaces(0))
@@ -285,6 +298,45 @@ fn reorder_sorts_each_display_separately_and_ignores_unlabeled_spaces() {
         .yabai_move_space("1:", "2: web")
         .yabai_move_space("3:", "4:")
         .succeeds();
+}
+
+#[test]
+fn reorder_ignores_spaces_with_custom_labels() {
+    let outcome = Scenario::new("reorder-by-stable-indexes")
+        .query(
+            QUERY_SPACES,
+            &[
+                space(1, 1, "2:").focused(),
+                space(2, 1, "music"),
+                space(3, 1, "1:"),
+            ],
+        )
+        .yabai_move_space("1:", "2:")
+        .succeeds();
+
+    assert!(outcome.stderr.contains("Not reordering spaces"));
+}
+
+#[test]
+fn focusing_a_space_created_with_a_custom_label_destroys_empty_spaces() {
+    let created = space(2, 1, "");
+    let after_focus = [space(1, 1, "1:"), space(2, 1, "music").focused()];
+
+    Scenario::new(
+        "focus-space --label-prefix music --create-if-not-found --destroy-empty-background-spaces",
+    )
+    .query(QUERY_SPACES, &[space(1, 1, "1:").focused()])
+    .yabai("-m space --create")
+    .query(
+        QUERY_CURRENT_DISPLAY_SPACES,
+        &[space(1, 1, "1:").focused(), created],
+    )
+    .yabai_label(2, "music")
+    .yabai("-m space --focus 2")
+    .reorder_noop(&after_focus)
+    .query(QUERY_SPACES, &after_focus)
+    .yabai("-m space --destroy 1")
+    .succeeds();
 }
 
 #[test]

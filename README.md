@@ -45,8 +45,7 @@ Run `yabaictl label-spaces` when yabai starts (e.g. at the end of `yabairc`) to 
 every unlabeled space an unused stable index.
 
 Commands that change spaces also sort the spaces on each display by their stable
-index. This requires that all labels start with a stable index and a colon. Spaces
-without a label are left alone.
+index. Spaces without a stable index in their label are left alone.
 
 ## Usage
 

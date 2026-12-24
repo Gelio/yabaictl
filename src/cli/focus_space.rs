@@ -75,6 +75,12 @@ pub fn focus_space_by_label(
     }
     .context("Cannot find the space to focus")?;
 
+    if space_to_focus.has_focus {
+        // Yabai would fail with "cannot focus an already focused space"
+        log::info!("Space {space_label_to_focus} is already focused");
+        return Ok(());
+    }
+
     log::info!("Focusing space {space_label_to_focus}");
     execute_yabai_cmd(&FocusSpaceByIndex::new(space_to_focus.index))
         .with_context(|| format!("Cannot focus space with index {}", *space_to_focus.index))
