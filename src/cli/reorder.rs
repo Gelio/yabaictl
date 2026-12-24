@@ -38,7 +38,7 @@ pub fn reorder_spaces_by_stable_indexes() -> anyhow::Result<()> {
 
     let spaces_by_display = labeled_spaces
         .into_iter()
-        .group_by(|(space, _)| space.display_index);
+        .chunk_by(|(space, _)| space.display_index);
 
     for (_, spaces) in spaces_by_display.into_iter() {
         let labeled_spaces: Vec<_> = spaces.map(|(_, labeled_spaces)| labeled_spaces).collect();
