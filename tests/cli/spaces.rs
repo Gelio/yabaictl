@@ -81,6 +81,19 @@ fn focus_space_by_stable_index() {
 }
 
 #[test]
+fn focus_already_focused_space_still_reorders_and_destroys_spaces() {
+    let spaces = three_spaces(1);
+
+    Scenario::new("focus-space --stable-index 2 --destroy-empty-background-spaces")
+        .query(QUERY_SPACES, &spaces)
+        .reorder_noop(&spaces)
+        .query(QUERY_SPACES, &spaces)
+        .yabai("-m space --destroy 3")
+        .yabai("-m space --destroy 1")
+        .succeeds();
+}
+
+#[test]
 fn focus_missing_space_without_creating_it_fails() {
     let outcome = Scenario::new("focus-space --stable-index 5")
         .query(QUERY_SPACES, &three_spaces(0))
