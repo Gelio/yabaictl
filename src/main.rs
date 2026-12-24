@@ -13,7 +13,6 @@ use yabaictl::{
     },
     label::space::StableSpaceIndex,
     position::Direction,
-    simple_bar,
     yabai::transport::Space,
 };
 
@@ -164,14 +163,7 @@ fn main() -> anyhow::Result<()> {
                 move_window_in_direction(direction)
             }
         },
-    }?;
-
-    // The command itself is done, and simple-bar is optional
-    if let Err(error) = simple_bar::update() {
-        log::warn!("Cannot update simple-bar: {error}");
     }
-
-    Ok(())
 }
 
 #[cfg(test)]

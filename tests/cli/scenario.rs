@@ -1,5 +1,5 @@
-//! Runs the real `yabaictl` binary against fake `yabai` and `osascript`
-//! executables (see `tests/fake-bin`).
+//! Runs the real `yabaictl` binary against a fake `yabai` executable (see
+//! `tests/fake-bin`).
 //!
 //! A [`Scenario`] lists the yabai calls that are expected, in order, together with
 //! their responses. Running it fails if the calls differ in any way.
@@ -28,15 +28,12 @@ struct Step {
 pub struct Scenario {
     command: Vec<String>,
     steps: Vec<Step>,
-    osascript_error: Option<&'static str>,
 }
 
 /// The result of running a scenario whose yabai calls were as expected.
 pub struct Outcome {
     pub success: bool,
     pub stderr: String,
-    /// Arguments of all `osascript` calls, one per line.
-    pub osascript_calls: Option<String>,
 }
 
 impl Scenario {
@@ -45,7 +42,6 @@ impl Scenario {
         Self {
             command: split(command),
             steps: Vec::new(),
-            osascript_error: None,
         }
     }
 
@@ -112,11 +108,6 @@ impl Scenario {
         self.query(QUERY_SPACES, spaces)
     }
 
-    pub fn osascript_fails(mut self, stderr: &'static str) -> Self {
-        self.osascript_error = Some(stderr);
-        self
-    }
-
     #[track_caller]
     pub fn run(self) -> Outcome {
         let dir = new_dir();
@@ -124,9 +115,6 @@ impl Scenario {
             fs::write(dir.join(format!("step.{n}.out")), &step.stdout).unwrap();
             fs::write(dir.join(format!("step.{n}.err")), &step.stderr).unwrap();
             fs::write(dir.join(format!("step.{n}.code")), step.code.to_string()).unwrap();
-        }
-        if let Some(stderr) = self.osascript_error {
-            fs::write(dir.join("osascript.err"), stderr).unwrap();
         }
 
         let fake_bin = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fake-bin");
@@ -147,22 +135,19 @@ impl Scenario {
         let expected_calls: Vec<_> = self.steps.into_iter().map(|step| step.args).collect();
         assert_eq!(expected_calls, actual_calls, "yabaictl stderr:\n{stderr}");
 
-        let osascript_calls = fs::read_to_string(dir.join("osascript")).ok();
         fs::remove_dir_all(&dir).unwrap();
 
         Outcome {
             success: output.status.success(),
             stderr,
-            osascript_calls,
         }
     }
 
-    /// Runs the scenario and expects `yabaictl` to succeed and refresh simple-bar.
+    /// Runs the scenario and expects `yabaictl` to succeed.
     #[track_caller]
     pub fn succeeds(self) -> Outcome {
         let outcome = self.run();
         assert!(outcome.success, "yabaictl failed:\n{}", outcome.stderr);
-        assert!(outcome.osascript_calls.is_some());
         outcome
     }
 
