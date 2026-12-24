@@ -113,3 +113,7 @@ cargo fmt --check
 The tests do not need yabai or macOS. `tests/cli` runs the real binary with a fake
 `yabai` executable from `tests/fake-bin` and checks the exact sequence of yabai
 calls. CI runs the tests on macOS and Linux.
+
+## License
+
+[MIT](LICENSE)
