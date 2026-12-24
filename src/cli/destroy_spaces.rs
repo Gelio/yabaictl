@@ -2,17 +2,13 @@ use anyhow::Context;
 use itertools::Itertools;
 
 use crate::yabai::{
-    cli::execute_yabai_cmd,
-    command::{DestroySpace, QuerySpaces},
+    cli::{execute_yabai_cmd, query_all_spaces},
+    command::DestroySpace,
     transport::Space,
 };
 
 pub fn destroy_empty_background_spaces() -> anyhow::Result<()> {
-    let spaces = execute_yabai_cmd(&QuerySpaces {
-        only_current_display: false,
-    })
-    .context("Cannot query yabai spaces")?
-    .context("Cannot parse spaces")?;
+    let spaces = query_all_spaces()?;
 
     let spaces_to_remove = spaces
         .into_iter()

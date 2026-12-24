@@ -7,8 +7,8 @@ use crate::{
     label::space::create_space_with_label,
     yabai::{
         self,
-        cli::execute_yabai_cmd,
-        command::{FocusSpaceByIndex, QuerySpaces},
+        cli::{execute_yabai_cmd, query_all_spaces, query_spaces_on_current_display},
+        command::FocusSpaceByIndex,
     },
 };
 
@@ -19,11 +19,7 @@ pub enum NextOrPrevious {
 }
 
 pub fn focus_next_or_previous_space(next_or_previous: NextOrPrevious) -> anyhow::Result<()> {
-    let spaces_in_display = execute_yabai_cmd(&QuerySpaces {
-        only_current_display: true,
-    })
-    .context("Could not get spaces in the current display")?
-    .context("Could not parse spaces")?;
+    let spaces_in_display = query_spaces_on_current_display()?;
 
     let active_space_index = spaces_in_display
         .iter()
@@ -57,11 +53,7 @@ pub fn focus_space_by_label(
     label_prefix: &str,
     create_space_if_not_found: bool,
 ) -> anyhow::Result<()> {
-    let spaces = execute_yabai_cmd(&QuerySpaces {
-        only_current_display: false,
-    })
-    .context("Could not query spaces")?
-    .context("Could not parse spaces")?;
+    let spaces = query_all_spaces()?;
 
     let (space_to_focus, space_label_to_focus) = {
         let space_with_prefix_result = find_space_with_prefix(&spaces, label_prefix);

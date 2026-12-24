@@ -3,15 +3,15 @@ use itertools::Itertools;
 
 use crate::{
     label::{space::StableSpaceIndex, Labelable},
-    yabai::{self, cli::execute_yabai_cmd, transport::Space},
+    yabai::{
+        self,
+        cli::{execute_yabai_cmd, query_all_spaces},
+        transport::Space,
+    },
 };
 
 pub fn reorder_spaces_by_stable_indexes() -> anyhow::Result<()> {
-    let spaces = execute_yabai_cmd(&yabai::command::QuerySpaces {
-        only_current_display: false,
-    })
-    .context("Cannot query yabai spaces")?
-    .context("Cannot parse yabai spaces")?;
+    let spaces = query_all_spaces()?;
 
     let (labeled_spaces, space_index_parsing_errors): (Vec<_>, Vec<_>) = spaces
         .into_iter()

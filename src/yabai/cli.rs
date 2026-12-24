@@ -1,9 +1,13 @@
 use std::{io, process::Command, string::FromUtf8Error};
 
+use anyhow::Context;
 use log::{debug, trace};
 use thiserror::Error;
 
-use super::command::YabaiCommand;
+use super::{
+    command::{QueryDisplays, QuerySpaces, QueryWindows, YabaiCommand},
+    transport::{Display, Space, Window},
+};
 
 #[derive(Error, Debug)]
 pub enum YabaiCommandExecError {
@@ -48,4 +52,32 @@ pub fn execute_yabai_cmd<C: YabaiCommand>(
     trace!("yabai command stdout: {stdout}");
 
     Ok(yabai_cmd.parse_output(&stdout))
+}
+
+pub fn query_all_spaces() -> anyhow::Result<Vec<Space>> {
+    execute_yabai_cmd(&QuerySpaces {
+        only_current_display: false,
+    })
+    .context("Cannot query spaces")?
+    .context("Cannot parse spaces")
+}
+
+pub fn query_spaces_on_current_display() -> anyhow::Result<Vec<Space>> {
+    execute_yabai_cmd(&QuerySpaces {
+        only_current_display: true,
+    })
+    .context("Cannot query spaces on the current display")?
+    .context("Cannot parse spaces on the current display")
+}
+
+pub fn query_displays() -> anyhow::Result<Vec<Display>> {
+    execute_yabai_cmd(&QueryDisplays)
+        .context("Cannot query displays")?
+        .context("Cannot parse displays")
+}
+
+pub fn query_windows() -> anyhow::Result<Vec<Window>> {
+    execute_yabai_cmd(&QueryWindows)
+        .context("Cannot query windows")?
+        .context("Cannot parse windows")
 }
