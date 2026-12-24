@@ -4,8 +4,8 @@ use crate::{
     position::{get_element_to_focus, Direction},
     yabai::{
         self,
-        cli::execute_yabai_cmd,
-        command::{QueryDisplays, QuerySpaces, SendSpaceToDisplay},
+        cli::{execute_yabai_cmd, query_all_spaces, query_displays},
+        command::SendSpaceToDisplay,
     },
 };
 
@@ -13,15 +13,9 @@ pub fn move_space_in_direction(
     direction: Direction,
     create_extra_space_if_last_on_display: bool,
 ) -> anyhow::Result<()> {
-    let spaces = execute_yabai_cmd(&QuerySpaces {
-        only_current_display: false,
-    })
-    .context("Could not query spaces")?
-    .context("Could not parse spaces")?;
+    let spaces = query_all_spaces()?;
 
-    let displays = execute_yabai_cmd(&QueryDisplays)
-        .context("Could not query displays")?
-        .context("Could not parse displays")?;
+    let displays = query_displays()?;
 
     let active_space = spaces
         .iter()

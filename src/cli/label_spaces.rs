@@ -1,16 +1,16 @@
 use crate::{
     label::partition::partition_labelables,
-    yabai::{self, cli::execute_yabai_cmd, command::QuerySpaces, transport::Space},
+    yabai::{
+        self,
+        cli::{execute_yabai_cmd, query_all_spaces},
+        transport::Space,
+    },
 };
 use anyhow::Context;
 use log::{debug, info, warn};
 
 pub fn label_spaces() -> anyhow::Result<()> {
-    let spaces = execute_yabai_cmd(&QuerySpaces {
-        only_current_display: false,
-    })
-    .context("Could not query spaces")?
-    .context("Could not parse spaces")?;
+    let spaces = query_all_spaces()?;
 
     let partitioned_spaces = partition_labelables(spaces.into_iter());
 

@@ -68,31 +68,24 @@ where
     F: Fn(&T) -> Vector2D,
     Iter: Iterator<Item = T>,
 {
-    let mut candidates_with_points: Vec<_> = candidates
+    candidates
         .filter_map(|candidate| {
             let candidate_direction: Vector2D = candidate_to_vector(&candidate) - center;
 
             let cos = Vector2D::dot(direction, candidate_direction)
                 / (direction.length() * candidate_direction.length());
 
-            // Make sure the candidate is noticeably in the right direction
-            if cos < f32::EPSILON {
+            // Make sure the candidate is noticeably in the right direction.
+            // `cos` is NaN when the candidate is exactly at `center`.
+            if cos.is_nan() || cos < f32::EPSILON {
                 None
             } else {
                 let score = candidate_direction.length() / cos;
                 Some((candidate, score))
             }
         })
-        .collect();
-
-    candidates_with_points.sort_by(|(_, score_a), (_, score_b)| {
-        PartialOrd::partial_cmp(score_a, score_b).unwrap_or(std::cmp::Ordering::Less)
-    });
-
-    candidates_with_points
-        .into_iter()
+        .min_by(|(_, score_a), (_, score_b)| score_a.total_cmp(score_b))
         .map(|(candidate, _)| candidate)
-        .next()
 }
 
 pub fn get_candidates_in_direction<'a, 'b, T, Iter>(
@@ -192,5 +185,23 @@ mod tests {
         );
 
         assert_eq!(Some(&closest_vector), found_closest_vector);
+    }
+
+    #[test]
+    fn find_closest_ignores_candidates_at_the_center() {
+        let center = Vector2D { x: 1.0, y: 1.0 };
+        let other = Vector2D { x: 5.0, y: 1.0 };
+
+        for candidates in [[center, other], [other, center]] {
+            assert_eq!(
+                Some(other),
+                find_closest_in_direction(
+                    center,
+                    candidates.into_iter(),
+                    |&vector| vector,
+                    Direction::East.into(),
+                )
+            );
+        }
     }
 }

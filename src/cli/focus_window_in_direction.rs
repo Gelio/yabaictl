@@ -4,16 +4,14 @@ use log::{error, info, warn};
 use crate::{
     position::{get_element_to_focus, Direction},
     yabai::{
-        cli::execute_yabai_cmd,
-        command::{FocusSpaceByIndex, FocusWindowById, QueryDisplays, QuerySpaces, QueryWindows},
-        transport::{Display, Frame, Space, Window},
+        cli::{execute_yabai_cmd, query_all_spaces, query_displays, query_windows},
+        command::{FocusSpaceByIndex, FocusWindowById},
+        transport::{Frame, Space, Window},
     },
 };
 
 pub fn focus_window_in_direction(direction: Direction) -> anyhow::Result<()> {
-    let windows = execute_yabai_cmd(&QueryWindows)
-        .context("Could not query windows")?
-        .context("Could not parse windows")?;
+    let windows = query_windows()?;
 
     let active_ui_element =
         find_active_ui_element(&windows).context("Could not find the active UI element")?;
@@ -41,12 +39,12 @@ pub fn focus_window_in_direction(direction: Direction) -> anyhow::Result<()> {
     } else {
         warn!("No window in direction {:?}", direction);
 
-        let visible_spaces: Vec<_> = get_spaces()?
+        let visible_spaces: Vec<_> = query_all_spaces()?
             .into_iter()
             .filter(|space| space.is_visible && !space.has_focus)
             .collect();
 
-        let displays: Vec<_> = get_displays()?;
+        let displays: Vec<_> = query_displays()?;
         let spaces_with_frames: Vec<_> = visible_spaces
             .into_iter()
             .map(|space| {
@@ -106,12 +104,12 @@ fn find_active_ui_element(windows: &[Window]) -> anyhow::Result<ActiveUIElement<
         return Ok(ActiveUIElement::Window(window));
     }
 
-    let focused_space = get_spaces()?
+    let focused_space = query_all_spaces()?
         .into_iter()
         .find(|space| space.has_focus)
         .ok_or_else(|| anyhow!("No space has focus"))?;
 
-    let display_with_focused_space = get_displays()?
+    let display_with_focused_space = query_displays()?
         .into_iter()
         .find(|display| display.index == focused_space.display_index)
         .ok_or_else(|| {
@@ -125,20 +123,6 @@ fn find_active_ui_element(windows: &[Window]) -> anyhow::Result<ActiveUIElement<
         space: focused_space,
         frame: display_with_focused_space.frame,
     }))
-}
-
-fn get_spaces() -> anyhow::Result<Vec<Space>> {
-    execute_yabai_cmd(&QuerySpaces {
-        only_current_display: false,
-    })
-    .context("Could not query spaces")?
-    .context("Could not parse spaces")
-}
-
-fn get_displays() -> anyhow::Result<Vec<Display>> {
-    execute_yabai_cmd(&QueryDisplays)
-        .context("Could not query displays")?
-        .context("Could not parse displays")
 }
 
 #[derive(Debug)]
